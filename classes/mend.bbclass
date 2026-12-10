@@ -378,7 +378,11 @@ python do_mend_check() {
     env['WS_APIKEY'] = d.getVar('WS_APIKEY')
     env['WS_USERKEY'] = d.getVar('WS_USERKEY')
 
-    bb.process.run(unified_agent_cmd, env=env)
+    try:
+        bb.process.run(unified_agent_cmd, env=env)
+    except bb.process.ExecutionError as exc:
+        bb.error(f"Mend UA failed: {exc}")
+        raise
 
     bb.note("Mend Unified Agent scan completed.")
 }
