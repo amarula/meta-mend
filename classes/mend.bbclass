@@ -369,11 +369,16 @@ python do_mend_check() {
             bb.warn(f"Ignoring alerts process failed. Details: {err}")
             raise
 
-    unified_agent_cmd = f"MEND_BASEDIR={d.getVar('WORKDIR')} {d.getVar('MEND_CLI_PATH')} ua -userKey \"{d.getVar('WS_USERKEY')}\" -apiKey \"{d.getVar('WS_APIKEY')}\" -c \"{d.getVar('WS_AGENT_CONFIG')}\" -d \"{d.getVar('S')}\" -wss.url \"{mend_url}/agent\" -product \"{d.getVar('WS_PRODUCTNAME')}\" -project \"{d.getVar('BPN')}\""
+    unified_agent_cmd = f"MEND_BASEDIR={d.getVar('WORKDIR')} {d.getVar('MEND_CLI_PATH')} ua -c \"{d.getVar('WS_AGENT_CONFIG')}\" -d \"{d.getVar('S')}\" -wss.url \"{mend_url}/agent\" -product \"{d.getVar('WS_PRODUCTNAME')}\" -project \"{d.getVar('BPN')}\""
 
     bb.note(f"Executing Mend Unified Agent command: {unified_agent_cmd}")
 
-    bb.process.run(unified_agent_cmd)
+    # PASS MEND USER AND API KEYS VIA ENV
+    env = os.environ.copy()
+    env['WS_APIKEY'] = d.getVar('WS_APIKEY')
+    env['WS_USERKEY'] = d.getVar('WS_USERKEY')
+
+    bb.process.run(unified_agent_cmd, env=env)
 
     bb.note("Mend Unified Agent scan completed.")
 }
